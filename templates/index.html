@@ -58,7 +58,7 @@ h2{font-size:1rem;color:var(--mut);margin:36px 0 10px;font-weight:600}
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const samples=["what is my account balance","transfer 200 dollars to my savings","book me a flight to Paris next week","tell me a joke","who won the football match yesterday","I lost my credit card"];
+const samples=["what is my account balance","transfer 200 dollars to my savings","book me a flight to Paris next week","how many moons does jupiter have","tell me about quantum entanglement in detail","I lost my credit card"];
 samples.forEach(s=>{const b=document.createElement('button');b.className='chip';b.textContent=s;b.onclick=()=>{$('msg').value=s;$('n').textContent=s.length;go()};$('chips').append(b)});
 $('msg').oninput=e=>$('n').textContent=e.target.value.length;
 $('msg').onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey))go()};
