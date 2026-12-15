@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Intent Routing with Out-of-Scope Detection</title>
+<style>
+:root{--bg:#0b1020;--card:#131a2e;--line:#243052;--tx:#e8ecf8;--mut:#93a0c4;--ok:#34d399;--bad:#fb7185;--acc:#7c9cff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--tx);
+background:radial-gradient(1200px 600px at 80% -10%,#1b2750 0,transparent 60%),var(--bg);min-height:100vh}
+main{max-width:760px;margin:0 auto;padding:56px 20px 80px}
+h1{font-size:clamp(1.7rem,4vw,2.4rem);margin:0 0 8px;letter-spacing:-.02em}
+.sub{color:var(--mut);margin:0 0 32px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 10px 40px #0006}
+textarea{width:100%;min-height:110px;resize:vertical;background:#0e1427;color:var(--tx);border:1px solid var(--line);
+border-radius:12px;padding:14px;font:inherit;transition:border-color .2s,box-shadow .2s}
+textarea:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px #7c9cff33}
+.row{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:12px;flex-wrap:wrap}
+.count{color:var(--mut);font-size:.85rem}
+button{background:var(--acc);color:#0b1020;border:0;border-radius:10px;padding:11px 22px;font:600 1rem inherit;cursor:pointer;
+transition:transform .15s,opacity .2s}
+button:hover{transform:translateY(-1px)}button:disabled{opacity:.5;cursor:wait}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 24px}
+.chip{background:transparent;color:var(--mut);border:1px solid var(--line);font-weight:500;padding:6px 12px;border-radius:999px;font-size:.85rem}
+.chip:hover{color:var(--tx);border-color:var(--acc)}
+#out{margin-top:24px;opacity:0;transform:translateY(8px);transition:all .35s}
+#out.show{opacity:1;transform:none}
+.badge{display:inline-block;padding:3px 12px;border-radius:999px;font-weight:600;font-size:.85rem}
+.ok{background:#34d39922;color:var(--ok)}.bad{background:#fb718522;color:var(--bad)}
+.intent{font-size:1.6rem;font-weight:700;margin:10px 0 2px}
+.bar{position:relative;height:10px;background:#0e1427;border-radius:99px;margin:14px 0 6px}
+.fill{height:100%;border-radius:99px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.mark{position:absolute;top:-4px;width:2px;height:18px;background:var(--tx)}
+.meta{color:var(--mut);font-size:.85rem;display:flex;justify-content:space-between}
+.err{color:var(--bad);margin-top:12px;min-height:1.4em}
+h2{font-size:1rem;color:var(--mut);margin:36px 0 10px;font-weight:600}
+#hist{list-style:none;margin:0;padding:0}
+#hist li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.92rem}
+#hist span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Customer-Support Intent Routing</h1>
+  <p class="sub">Type a support message. A fine-tuned DistilBERT model picks one of 150 intents, or declines politely when the request is out of scope.</p>
+  <div class="card">
+    <label for="msg" class="count">Customer message</label>
+    <textarea id="msg" maxlength="{{ max_chars }}" placeholder="e.g. How do I reset my card PIN?"></textarea>
+    <div class="row"><span class="count"><span id="n">0</span> / {{ max_chars }}</span><button id="go">Route message</button></div>
+    <div class="chips" id="chips"></div>
+    <div class="err" id="err" role="alert"></div>
+    <div id="out" aria-live="polite"></div>
+  </div>
+  <h2>Recent messages</h2>
+  <ul id="hist"></ul>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const samples=["what is my account balance","transfer 200 dollars to my savings","book me a flight to Paris next week","tell me a joke","who won the football match yesterday","I lost my credit card"];
+samples.forEach(s=>{const b=document.createElement('button');b.className='chip';b.textContent=s;b.onclick=()=>{$('msg').value=s;$('n').textContent=s.length;go()};$('chips').append(b)});
+$('msg').oninput=e=>$('n').textContent=e.target.value.length;
+$('msg').onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey))go()};
+$('go').onclick=go;
+async function go(){
+  const text=$('msg').value;$('err').textContent='';$('go').disabled=true;
+  try{
+    const r=await fetch('/api/route',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});
+    const d=await r.json();
+    if(!r.ok){$('err').textContent=d.error||'Something went wrong.';return}
+    show(d,text);
+  }catch(e){$('err').textContent='Could not reach the server.'}
+  finally{$('go').disabled=false}
+}
+function show(d,text){
+  const pct=(d.confidence*100).toFixed(1),ok=d.routed;
+  $('out').className='';
+  $('out').innerHTML=`<span class="badge ${ok?'ok':'bad'}">${ok?'Routed':'Out of scope'}</span>
+  <div class="intent">${d.intent.replace(/_/g,' ')}</div><div>${d.reply}</div>
+  <div class="bar"><div class="fill" style="width:0;background:${ok?'var(--ok)':'var(--bad)'}"></div><div class="mark" style="left:${d.threshold*100}%"></div></div>
+  <div class="meta"><span>confidence ${pct}%</span><span>threshold ${(d.threshold*100).toFixed(0)}%</span></div>`;
+  requestAnimationFrame(()=>{$('out').className='show';$('out').querySelector('.fill').style.width=pct+'%'});
+  $('out').scrollIntoView({behavior:'smooth',block:'nearest'});
+  const li=document.createElement('li');
+  li.innerHTML=`<span></span><span class="badge ${ok?'ok':'bad'}"></span>`;
+  li.children[0].textContent=text;li.children[1].textContent=ok?d.intent.replace(/_/g,' '):'out of scope';
+  $('hist').prepend(li);while($('hist').children.length>6)$('hist').lastChild.remove();
+}
+</script>
+</body>
+</html>

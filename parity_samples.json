@@ -1,0 +1,102 @@
+[
+ {
+  "text": "in spanish, meet me tomorrow is said how",
+  "intent": "translate",
+  "confidence": 0.8124507069587708
+ },
+ {
+  "text": "how do you say hello in japanese",
+  "intent": "translate",
+  "confidence": 0.9497858285903931
+ },
+ {
+  "text": "how can i say \"cancel my order\" in french",
+  "intent": "translate",
+  "confidence": 0.6877143979072571
+ },
+ {
+  "text": "how do you say good bye in french",
+  "intent": "translate",
+  "confidence": 0.9161774516105652
+ },
+ {
+  "text": "how do i say good bye in chinese",
+  "intent": "translate",
+  "confidence": 0.9254148602485657
+ },
+ {
+  "text": "i need to know how to say hello in france",
+  "intent": "translate",
+  "confidence": 0.9468709230422974
+ },
+ {
+  "text": "how do you say hello in mexico",
+  "intent": "translate",
+  "confidence": 0.9429736733436584
+ },
+ {
+  "text": "i want to know how to say goodbye in france",
+  "intent": "translate",
+  "confidence": 0.9195696711540222
+ },
+ {
+  "text": "would you translate a phrase into mandarin for me",
+  "intent": "translate",
+  "confidence": 0.9292926788330078
+ },
+ {
+  "text": "could you translate this into chinese for me, please",
+  "intent": "translate",
+  "confidence": 0.832579493522644
+ },
+ {
+  "text": "transfer ten dollars from my wells fargo account to my bank of america account",
+  "intent": "transfer",
+  "confidence": 0.9574755430221558
+ },
+ {
+  "text": "put one hundred and seventy five bucks in my wells fargo checking account from my citibank savings account",
+  "intent": "transfer",
+  "confidence": 0.8726953864097595
+ },
+ {
+  "text": "move three hundred and fifty dollars from my citibank savings account to my chase savings account",
+  "intent": "transfer",
+  "confidence": 0.9486428499221802
+ },
+ {
+  "text": "move my money to the other account",
+  "intent": "transfer",
+  "confidence": 0.9343389272689819
+ },
+ {
+  "text": "please transfer half of my funds to an alternate account",
+  "intent": "transfer",
+  "confidence": 0.9507501125335693
+ },
+ {
+  "text": "make an eft to my savings from my checking account",
+  "intent": "transfer",
+  "confidence": 0.7375741004943848
+ },
+ {
+  "text": "i need 200 dollars transferred from my long island savings account to my chase checking",
+  "intent": "transfer",
+  "confidence": 0.9125732779502869
+ },
+ {
+  "text": "i need 2000 to go to my chase checking from my mellon bank savings account",
+  "intent": "transfer",
+  "confidence": 0.7576463222503662
+ },
+ {
+  "text": "transfer 1000 dollars from my first national bank to my bethpage federal credit union savings",
+  "intent": "transfer",
+  "confidence": 0.9501262903213501
+ },
+ {
+  "text": "i need to transfer one thousand dollars to my savings account from my checking",
+  "intent": "transfer",
+  "confidence": 0.9510754346847534
+ }
+]

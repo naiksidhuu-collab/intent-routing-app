@@ -1,0 +1,100 @@
+{
+ "chosen_threshold": 0.5,
+ "validation_sweep": [
+  {
+   "threshold": 0.5,
+   "accuracy": 0.9345161290322581,
+   "in_scope_accuracy": 0.9356666666666666,
+   "oos_precision": 0.46632124352331605,
+   "oos_recall": 0.9,
+   "oos_f1": 0.6143344709897611
+  },
+  {
+   "threshold": 0.55,
+   "accuracy": 0.9293548387096774,
+   "in_scope_accuracy": 0.9303333333333333,
+   "oos_precision": 0.4072398190045249,
+   "oos_recall": 0.9,
+   "oos_f1": 0.5607476635514018
+  },
+  {
+   "threshold": 0.6,
+   "accuracy": 0.9219354838709677,
+   "in_scope_accuracy": 0.9223333333333333,
+   "oos_precision": 0.35271317829457366,
+   "oos_recall": 0.91,
+   "oos_f1": 0.5083798882681564
+  },
+  {
+   "threshold": 0.65,
+   "accuracy": 0.9151612903225806,
+   "in_scope_accuracy": 0.915,
+   "oos_precision": 0.3161512027491409,
+   "oos_recall": 0.92,
+   "oos_f1": 0.47058823529411764
+  },
+  {
+   "threshold": 0.7,
+   "accuracy": 0.9074193548387097,
+   "in_scope_accuracy": 0.9066666666666666,
+   "oos_precision": 0.2818181818181818,
+   "oos_recall": 0.93,
+   "oos_f1": 0.4325581395348837
+  },
+  {
+   "threshold": 0.75,
+   "accuracy": 0.8977419354838709,
+   "in_scope_accuracy": 0.8963333333333333,
+   "oos_precision": 0.25753424657534246,
+   "oos_recall": 0.94,
+   "oos_f1": 0.4043010752688172
+  },
+  {
+   "threshold": 0.8,
+   "accuracy": 0.8870967741935484,
+   "in_scope_accuracy": 0.885,
+   "oos_precision": 0.23514851485148514,
+   "oos_recall": 0.95,
+   "oos_f1": 0.376984126984127
+  },
+  {
+   "threshold": 0.85,
+   "accuracy": 0.8558064516129033,
+   "in_scope_accuracy": 0.8526666666666667,
+   "oos_precision": 0.18482490272373542,
+   "oos_recall": 0.95,
+   "oos_f1": 0.30944625407166126
+  },
+  {
+   "threshold": 0.9,
+   "accuracy": 0.7903225806451613,
+   "in_scope_accuracy": 0.7843333333333333,
+   "oos_precision": 0.13287671232876713,
+   "oos_recall": 0.97,
+   "oos_f1": 0.23373493975903614
+  }
+ ],
+ "validation": {
+  "threshold": 0.5,
+  "accuracy": 0.9345161290322581,
+  "in_scope_accuracy": 0.9356666666666666,
+  "oos_precision": 0.46632124352331605,
+  "oos_recall": 0.9,
+  "oos_f1": 0.6143344709897611
+ },
+ "test": {
+  "threshold": 0.5,
+  "accuracy": 0.9083636363636364,
+  "in_scope_accuracy": 0.9284444444444444,
+  "oos_precision": 0.808300395256917,
+  "oos_recall": 0.818,
+  "oos_f1": 0.8131212723658051
+ },
+ "config": {
+  "lr": 3e-05,
+  "epochs": 3,
+  "batch": 16,
+  "max_len": 64,
+  "seed": 42
+ }
+}
