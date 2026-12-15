@@ -7,7 +7,9 @@ message to one of 150 intents, or declines politely when the message is out of s
 confidence below a threshold chosen on the validation set, or the model's own `oos` class).
 
 ## Run it (Codespaces, easiest)
-Open the repo in a GitHub Codespace. It installs the packages, downloads the model and starts the app on port 5000.
+Open the repo in a GitHub Codespace (Code > Codespaces > Create). It installs the packages, downloads the model and starts the app on port 5000.
+If the app is not running after a restart, run `bash start.sh` in the terminal, then open the forwarded port 5000.
+Live demo (while the Codespace is running): https://symmetrical-disco-gxw6g496764qf7p7-5000.app.github.dev
 
 ## Run it locally
 ```bash
