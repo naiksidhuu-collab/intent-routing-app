@@ -17,5 +17,6 @@
       "onAutoForward": "openBrowser",
       "visibility": "public"
     }
-  }
+  },
+  "postAttachCommand": "cd /workspaces/intent-routing-app && (curl -s -m 2 localhost:5000/health > /dev/null || nohup bash start.sh > start.log 2>&1 &)"
 }
