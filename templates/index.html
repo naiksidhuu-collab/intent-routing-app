@@ -4,88 +4,186 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Intent Routing with Out-of-Scope Detection</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.css">
 <style>
-:root{--bg:#0b1020;--card:#131a2e;--line:#243052;--tx:#e8ecf8;--mut:#93a0c4;--ok:#34d399;--bad:#fb7185;--acc:#7c9cff}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--tx);
-background:radial-gradient(1200px 600px at 80% -10%,#1b2750 0,transparent 60%),var(--bg);min-height:100vh}
-main{max-width:760px;margin:0 auto;padding:56px 20px 80px}
-h1{font-size:clamp(1.7rem,4vw,2.4rem);margin:0 0 8px;letter-spacing:-.02em}
-.sub{color:var(--mut);margin:0 0 32px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 10px 40px #0006}
-textarea{width:100%;min-height:110px;resize:vertical;background:#0e1427;color:var(--tx);border:1px solid var(--line);
-border-radius:12px;padding:14px;font:inherit;transition:border-color .2s,box-shadow .2s}
-textarea:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px #7c9cff33}
+:root{--bg:#0a0f1e;--bg2:#0d1428;--card:#121a30;--line:#22305a;--tx:#e9edfa;--mut:#8f9cc2;--ok:#34d399;--bad:#fb7185;--acc:#7c9cff;--acc2:#a78bfa}
+*{box-sizing:border-box}
+html{scroll-padding-top:76px}
+html:not(.lenis){scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tx);background:var(--bg);
+background-image:radial-gradient(900px 500px at 85% -5%,#1d2a5e55,transparent 60%),radial-gradient(700px 500px at -10% 40%,#3b1f6b33,transparent 60%);background-attachment:fixed}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:980px;margin:0 auto;padding:0 22px}
+nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:#0a0f1ecc;border-bottom:1px solid #22305a88}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{font-weight:700;letter-spacing:-.01em}.logo i{font-style:normal;color:var(--acc)}
+nav ul{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+nav a{display:block;padding:7px 13px;border-radius:999px;color:var(--mut);font-size:.92rem;transition:color .2s,background .2s}
+nav a:hover,nav a.on{color:var(--tx);background:#7c9cff1f}
+section{padding:84px 0 10px}
+.eyebrow{color:var(--acc);font-weight:600;font-size:.82rem;letter-spacing:.12em;text-transform:uppercase}
+h1{font-size:clamp(2.1rem,5.5vw,3.5rem);line-height:1.08;letter-spacing:-.03em;margin:14px 0 16px;max-width:15ch}
+h1 span{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:clamp(1.5rem,3.2vw,2.1rem);letter-spacing:-.02em;margin:8px 0 10px}
+.lead{color:var(--mut);max-width:60ch;font-size:1.08rem}
+.hero{padding-top:96px;padding-bottom:30px}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 38px}
+.btn{display:inline-block;background:linear-gradient(90deg,var(--acc),var(--acc2));color:#0a0f1e;font-weight:650;border:0;border-radius:12px;padding:12px 24px;font-size:1rem;cursor:pointer;font-family:inherit;transition:transform .18s,box-shadow .18s,opacity .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px #7c9cff44}.btn:disabled{opacity:.55;cursor:wait;transform:none}
+.btn.ghost{background:transparent;color:var(--tx);border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--acc);box-shadow:none}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.stat{background:#121a3099;border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.stat b{display:block;font-size:1.7rem;letter-spacing:-.02em}.stat small{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 20px 60px #0007}
+label.l{color:var(--mut);font-size:.88rem}
+textarea{width:100%;min-height:112px;resize:vertical;margin-top:8px;background:#0b1126;color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:14px;font:inherit;transition:border-color .2s,box-shadow .2s}
+textarea:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px #7c9cff30}
 .row{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:12px;flex-wrap:wrap}
 .count{color:var(--mut);font-size:.85rem}
-button{background:var(--acc);color:#0b1020;border:0;border-radius:10px;padding:11px 22px;font:600 1rem inherit;cursor:pointer;
-transition:transform .15s,opacity .2s}
-button:hover{transform:translateY(-1px)}button:disabled{opacity:.5;cursor:wait}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 24px}
-.chip{background:transparent;color:var(--mut);border:1px solid var(--line);font-weight:500;padding:6px 12px;border-radius:999px;font-size:.85rem}
-.chip:hover{color:var(--tx);border-color:var(--acc)}
-#out{margin-top:24px;opacity:0;transform:translateY(8px);transition:all .35s}
-#out.show{opacity:1;transform:none}
-.badge{display:inline-block;padding:3px 12px;border-radius:999px;font-weight:600;font-size:.85rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+.chip{background:transparent;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:6px 13px;font:inherit;font-size:.85rem;cursor:pointer;transition:all .18s}
+.chip:hover{color:var(--tx);border-color:var(--acc);background:#7c9cff14}
+.err{color:var(--bad);min-height:1.4em;margin-top:10px;font-size:.92rem}
+#out{margin-top:16px;border-top:1px solid var(--line);padding-top:18px;display:none}
+#out.show{display:block;animation:rise .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.badge{display:inline-block;padding:3px 12px;border-radius:999px;font-weight:600;font-size:.82rem}
 .ok{background:#34d39922;color:var(--ok)}.bad{background:#fb718522;color:var(--bad)}
-.intent{font-size:1.6rem;font-weight:700;margin:10px 0 2px}
-.bar{position:relative;height:10px;background:#0e1427;border-radius:99px;margin:14px 0 6px}
-.fill{height:100%;border-radius:99px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
-.mark{position:absolute;top:-4px;width:2px;height:18px;background:var(--tx)}
+.intent{font-size:1.7rem;font-weight:700;margin:10px 0 2px;letter-spacing:-.02em}
+.bar{position:relative;height:10px;background:#0b1126;border-radius:99px;margin:16px 0 8px}
+.fill{height:100%;border-radius:99px;width:0;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.mark{position:absolute;top:-5px;width:2px;height:20px;background:var(--tx);border-radius:2px}
 .meta{color:var(--mut);font-size:.85rem;display:flex;justify-content:space-between}
-.err{color:var(--bad);margin-top:12px;min-height:1.4em}
-h2{font-size:1rem;color:var(--mut);margin:36px 0 10px;font-weight:600}
-#hist{list-style:none;margin:0;padding:0}
-#hist li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.92rem}
+#hist{list-style:none;margin:18px 0 0;padding:0}
+#hist li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:.92rem}
 #hist span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-top:22px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;transition:transform .25s,border-color .25s}
+.step:hover{transform:translateY(-4px);border-color:var(--acc)}
+.step i{font-style:normal;display:inline-grid;place-items:center;width:32px;height:32px;border-radius:10px;background:#7c9cff22;color:var(--acc);font-weight:700;margin-bottom:10px}
+.step h3{margin:0 0 4px;font-size:1.05rem}.step p{margin:0;color:var(--mut);font-size:.92rem}
+table{width:100%;border-collapse:collapse;margin-top:18px;font-size:.93rem}
+th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:600;font-size:.82rem;text-transform:uppercase;letter-spacing:.06em}
+.sweep{margin-top:26px}.sweep div{display:grid;grid-template-columns:54px 1fr 54px;gap:12px;align-items:center;font-size:.85rem;color:var(--mut);padding:3px 0}
+.sweep em{display:block;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+ul.lim{color:var(--mut);padding-left:20px}ul.lim li{margin:6px 0}
+footer{margin-top:90px;border-top:1px solid var(--line);padding:26px 0 50px;color:var(--mut);font-size:.9rem}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+@media(max-width:640px){nav ul li:nth-child(n+4){display:none}section{padding-top:64px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.reveal{opacity:1;transform:none}}
 </style>
 </head>
 <body>
-<main>
-  <h1>Customer-Support Intent Routing</h1>
-  <p class="sub">Type a support message. A fine-tuned DistilBERT model picks one of 150 intents, or declines politely when the request is out of scope.</p>
-  <div class="card">
-    <label for="msg" class="count">Customer message</label>
-    <textarea id="msg" maxlength="{{ max_chars }}" placeholder="e.g. How do I reset my card PIN?"></textarea>
-    <div class="row"><span class="count"><span id="n">0</span> / {{ max_chars }}</span><button id="go">Route message</button></div>
+<nav><div class="wrap"><a href="#top" class="logo">Intent<i>Router</i></a>
+<ul><li><a href="#try">Try it</a></li><li><a href="#how">How it works</a></li><li><a href="#results">Results</a></li><li><a href="#limits">Limits</a></li></ul></div></nav>
+
+<header id="top" class="wrap hero">
+  <div class="eyebrow">CMP020L016 · Deep Learning Applications · Project 26</div>
+  <h1>Route support messages. <span>Know when to stop.</span></h1>
+  <p class="lead">A fine-tuned DistilBERT model sends each customer message to one of 150 intents, and declines politely when the request is out of scope, so a human agent can take over.</p>
+  <div class="btns"><a class="btn" href="#try">Try it now</a><a class="btn ghost" href="#how">How it works</a></div>
+  {% if m %}<div class="stats">
+    <div class="stat"><b>150</b><small>support intents</small></div>
+    <div class="stat"><b>{{ "%.1f"|format(m.test.accuracy*100) }}%</b><small>test accuracy</small></div>
+    <div class="stat"><b>{{ "%.1f"|format(m.test.oos_recall*100) }}%</b><small>out-of-scope caught</small></div>
+    <div class="stat"><b>~20 ms</b><small>per message on CPU</small></div>
+  </div>{% endif %}
+</header>
+
+<section id="try" class="wrap reveal">
+  <div class="eyebrow">Live demo</div><h2>Try it</h2>
+  <p class="lead">Type a message or pick a sample. The bar shows the model's confidence; the white tick is the rejection threshold.</p>
+  <div class="card" style="margin-top:22px">
+    <label class="l" for="msg">Customer message</label>
+    <textarea id="msg" data-lenis-prevent maxlength="{{ max_chars }}" placeholder="e.g. How do I reset my card PIN?"></textarea>
+    <div class="row"><span class="count"><span id="n">0</span> / {{ max_chars }}</span><button class="btn" id="go">Route message</button></div>
     <div class="chips" id="chips"></div>
     <div class="err" id="err" role="alert"></div>
     <div id="out" aria-live="polite"></div>
+    <ul id="hist"></ul>
   </div>
-  <h2>Recent messages</h2>
-  <ul id="hist"></ul>
-</main>
+</section>
+
+<section id="how" class="wrap reveal">
+  <div class="eyebrow">Under the hood</div><h2>How it works</h2>
+  <div class="grid">
+    <div class="step"><i>1</i><h3>Tokenise</h3><p>The message is cut into word pieces, up to 64 tokens.</p></div>
+    <div class="step"><i>2</i><h3>DistilBERT</h3><p>A compact transformer, fine-tuned on CLINC150, scores 151 classes.</p></div>
+    <div class="step"><i>3</i><h3>Softmax</h3><p>Scores become probabilities. The top one is the confidence.</p></div>
+    <div class="step"><i>4</i><h3>Threshold</h3><p>Below the threshold, or if the top class is “oos”, the bot declines.</p></div>
+  </div>
+</section>
+
+{% if m %}
+<section id="results" class="wrap reveal">
+  <div class="eyebrow">Measured</div><h2>Results</h2>
+  <p class="lead">The threshold of {{ m.chosen_threshold }} was picked on the validation set. The test set was measured once.</p>
+  <div class="card" style="margin-top:22px;overflow-x:auto">
+    <table><tr><th>Split</th><th>Accuracy</th><th>In-scope</th><th>OOS precision</th><th>OOS recall</th><th>OOS F1</th></tr>
+    {% for name,r in [("Validation",m.validation),("Test",m.test)] %}<tr><td>{{ name }}</td><td>{{ "%.1f"|format(r.accuracy*100) }}%</td><td>{{ "%.1f"|format(r.in_scope_accuracy*100) }}%</td><td>{{ "%.1f"|format(r.oos_precision*100) }}%</td><td>{{ "%.1f"|format(r.oos_recall*100) }}%</td><td>{{ "%.1f"|format(r.oos_f1*100) }}%</td></tr>{% endfor %}</table>
+    <div class="sweep"><div style="color:var(--tx)"><span>Threshold</span><span>Out-of-scope F1 on validation</span><span></span></div>
+    {% for s in m.validation_sweep %}<div><span>{{ "%.2f"|format(s.threshold) }}</span><em style="width:{{ (s.oos_f1*100)|round|int }}%"></em><span>{{ "%.0f"|format(s.oos_f1*100) }}%</span></div>{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+
+<section id="limits" class="wrap reveal">
+  <div class="eyebrow">Be honest</div><h2>Limits</h2>
+  <ul class="lim">
+    <li>It only knows the 150 CLINC150 intents (banking, travel, utilities and similar).</li>
+    <li>Some everyday requests are real intents here, so “tell me a joke” is routed, not declined.</li>
+    <li>Transformer confidence is often over-confident, so a high score is not a guarantee.</li>
+    <li>Input is limited to {{ max_chars }} characters; the model reads the first 64 tokens.</li>
+  </ul>
+</section>
+<footer><div class="wrap">Siddu Boda · A00105681 · Milestone 3 · <a href="https://github.com/naiksidhuu-collab/intent-routing-app" style="color:var(--acc)">Source on GitHub</a></div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
+let lenis=null;
+if(window.Lenis&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  lenis=new Lenis({lerp:.09,wheelMultiplier:.9});
+  const raf=t=>{lenis.raf(t);requestAnimationFrame(raf)};requestAnimationFrame(raf);
+  document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{
+    const el=document.querySelector(a.getAttribute('href'));if(!el)return;e.preventDefault();lenis.scrollTo(el,{offset:-70,duration:1.2});}));
+}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+const links=[...document.querySelectorAll('nav ul a')];
+const spy=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
+document.querySelectorAll('section[id]').forEach(s=>spy.observe(s));
+
 const samples=["what is my account balance","transfer 200 dollars to my savings","book me a flight to Paris next week","how many moons does jupiter have","tell me about quantum entanglement in detail","I lost my credit card"];
 samples.forEach(s=>{const b=document.createElement('button');b.className='chip';b.textContent=s;b.onclick=()=>{$('msg').value=s;$('n').textContent=s.length;go()};$('chips').append(b)});
 $('msg').oninput=e=>$('n').textContent=e.target.value.length;
 $('msg').onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey))go()};
 $('go').onclick=go;
 async function go(){
-  const text=$('msg').value;$('err').textContent='';$('go').disabled=true;
+  $('err').textContent='';$('go').disabled=true;
   try{
-    const r=await fetch('/api/route',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});
+    const r=await fetch('/api/route',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:$('msg').value})});
     const d=await r.json();
     if(!r.ok){$('err').textContent=d.error||'Something went wrong.';return}
-    show(d,text);
+    show(d,$('msg').value);
   }catch(e){$('err').textContent='Could not reach the server.'}
   finally{$('go').disabled=false}
 }
 function show(d,text){
-  const pct=(d.confidence*100).toFixed(1),ok=d.routed;
-  $('out').className='';
-  $('out').innerHTML=`<span class="badge ${ok?'ok':'bad'}">${ok?'Routed':'Out of scope'}</span>
-  <div class="intent">${d.intent.replace(/_/g,' ')}</div><div>${d.reply}</div>
-  <div class="bar"><div class="fill" style="width:0;background:${ok?'var(--ok)':'var(--bad)'}"></div><div class="mark" style="left:${d.threshold*100}%"></div></div>
+  const pct=(d.confidence*100).toFixed(1),ok=d.routed,name=d.intent.replace(/_/g,' ');
+  const out=$('out');out.className='';void out.offsetWidth;
+  out.innerHTML=`<span class="badge ${ok?'ok':'bad'}">${ok?'Routed':'Out of scope'}</span><div class="intent"></div><div class="rep"></div>
+  <div class="bar"><div class="fill" style="background:${ok?'var(--ok)':'var(--bad)'}"></div><div class="mark" style="left:${d.threshold*100}%"></div></div>
   <div class="meta"><span>confidence ${pct}%</span><span>threshold ${(d.threshold*100).toFixed(0)}%</span></div>`;
-  requestAnimationFrame(()=>{$('out').className='show';$('out').querySelector('.fill').style.width=pct+'%'});
-  $('out').scrollIntoView({behavior:'smooth',block:'nearest'});
+  out.querySelector('.intent').textContent=name;out.querySelector('.rep').textContent=d.reply;
+  out.className='show';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>out.querySelector('.fill').style.width=pct+'%'));
   const li=document.createElement('li');
-  li.innerHTML=`<span></span><span class="badge ${ok?'ok':'bad'}"></span>`;
-  li.children[0].textContent=text;li.children[1].textContent=ok?d.intent.replace(/_/g,' '):'out of scope';
-  $('hist').prepend(li);while($('hist').children.length>6)$('hist').lastChild.remove();
+  li.innerHTML='<span></span><span class="badge '+(ok?'ok':'bad')+'"></span>';
+  li.children[0].textContent=text;li.children[1].textContent=ok?name:'out of scope';
+  $('hist').prepend(li);while($('hist').children.length>5)$('hist').lastChild.remove();
 }
 </script>
 </body>

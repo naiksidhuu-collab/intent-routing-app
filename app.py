@@ -1,3 +1,5 @@
+import json
+from pathlib import Path
 from flask import Flask, jsonify, render_template, request
 from predictor import MAX_CHARS, Router
 
@@ -12,9 +14,14 @@ def router():
     return _router
 
 
+def metrics():
+    f = Path(__file__).parent / "metrics.json"
+    return json.loads(f.read_text()) if f.exists() else None
+
+
 @app.get("/")
 def index():
-    return render_template("index.html", max_chars=MAX_CHARS)
+    return render_template("index.html", max_chars=MAX_CHARS, m=metrics())
 
 
 @app.get("/health")
