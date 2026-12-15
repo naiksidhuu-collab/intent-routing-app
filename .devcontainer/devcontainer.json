@@ -1,8 +1,9 @@
 {
   "name": "intent-routing-app",
   "image": "mcr.microsoft.com/devcontainers/python:3.11",
+  "features": {"ghcr.io/devcontainers/features/sshd:1": {"version": "latest"}},
   "postCreateCommand": "pip install -r requirements.txt && python fetch_model.py",
-  "postStartCommand": "nohup python app.py > app.log 2>&1 &",
+  "postStartCommand": "setsid nohup python app.py > app.log 2>&1 < /dev/null &",
   "forwardPorts": [5000],
   "portsAttributes": {"5000": {"label": "Intent routing app", "onAutoForward": "openBrowser", "visibility": "public"}}
 }
