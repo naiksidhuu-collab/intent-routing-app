@@ -3,3 +3,5 @@ __pycache__/
 model/
 model.zip
 *.pyc
+start.log
+app.log
